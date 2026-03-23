@@ -1,0 +1,213 @@
+[
+  {
+    "id": "demo_001",
+    "businessName": "SmileCare Dental Clinic",
+    "city": "Pune",
+    "phone": "+912065432100",
+    "email": "info@smilecarepune.com",
+    "website": "https://smilecarepune.com",
+    "category": "Dental Clinic",
+    "rating": 4.7,
+    "reviewCount": 312,
+    "source": "Demo",
+    "address": "FC Road, Shivajinagar, Pune",
+    "categoryFitScore": 10,
+    "qualificationScore": 9.38,
+    "prospectTier": "PRIORITY",
+    "scoreBreakdown": {
+      "reviewCount":   { "score": 10.0, "weight": "30%", "weighted": 3.000 },
+      "rating":        { "score": 10.0, "weight": "20%", "weighted": 2.000 },
+      "businessFit":   { "score": 10.0, "weight": "25%", "weighted": 2.500 },
+      "affordability": { "score": 9.5,  "weight": "25%", "weighted": 2.375 }
+    },
+    "salesIntelligence": {
+      "businessTypeProfile": "dental",
+      "topPainPoints": [
+        "Patients call during peak OPD hours — front desk can't answer — they book with the next dentist on Google.",
+        "After 7 PM and on Sundays, calls for emergency slots go unanswered — high-value emergency revenue is lost.",
+        "Appointment cancellations aren't tracked in real-time — chairs sit empty while a waitlist exists."
+      ],
+      "personalizedInsight": "With 312 reviews and 4.7 rating, SmileCare is a busy, trusted practice. That volume = high daily call load. Every missed call is ₹500–₹5,000 in treatment revenue walking out.",
+      "valueProp": {
+        "headline": "Stop losing dental patients to missed calls — AI answers 24/7 at ₹7,000/month",
+        "roi": "Your receptionist costs ₹18,000–₹22,000/month. Our AI handles 80% of front-desk tasks at ₹7,000/month — saving ₹11,000+ with zero sick days or training cost."
+      },
+      "pitchStrategy": {
+        "approach": "Direct founder outreach — WhatsApp voice note + follow-up call within 24 hrs",
+        "channel": "WhatsApp → Phone → Email",
+        "timing": "Call between 10 AM–12 PM (post-morning OPD) or 4 PM–6 PM",
+        "messageType": "ROI-first: lead with the revenue recovery number, not features",
+        "followUp": "Day 1: WhatsApp voice note. Day 3: Cold call. Day 7: Email with case study.",
+        "priority": "HIGH"
+      },
+      "coldCallScript": "Hi, am I speaking with the owner or manager of SmileCare Dental Clinic?\n\n[YES] Great! My name is [YOUR NAME]. I help dental clinics in Pune stop losing patients to missed calls.\n\nQuick question — on a busy Monday, how many calls does your front desk miss, especially after 7 PM or on Sundays?\n\n[PAUSE]\n\nThat's what I hear from almost every busy clinic with 300+ reviews. The problem is, each missed call is someone looking to book — and they don't wait. They call the next dentist on Google.\n\nWe've built an AI Voice Receptionist that answers every call, books the appointment into your calendar, and sends a reminder 30 minutes before — all at ₹7,000/month. That's less than half a receptionist's salary.\n\nCan I send you a 2-minute demo recording on WhatsApp right now so you can hear it?\n\n[YES] Perfect — what number should I send it to?\n[HESITANT] Completely fair. Just a 2-minute audio, zero commitment. You decide after that.",
+      "coldEmail": "Subject: SmileCare is losing dental patients to missed calls — here's the fix\n\nHi,\n\nI came across SmileCare on Google — 312 reviews and 4.7 stars tells me you run a serious practice.\n\nHere's a pattern I see with every busy dental clinic at your level:\n\n→ Calls during OPD peak hours go unanswered. Patients don't wait.\n→ After 7 PM, emergency slot requests hit voicemail. High-value visits lost.\n→ Cancellations aren't tracked — chairs sit empty with a waitlist.\n\nWe solve all three with an AI Voice Receptionist:\n✅ Answers every call 24/7, including nights + weekends\n✅ Books directly into Google Calendar — no manual work\n✅ Sends patient reminders 30 mins before each appointment\n✅ Costs ₹7,000/month vs ₹20,000+ for front desk staff\n\nYour receptionist costs ₹18,000–₹22,000/month. Our AI saves ₹11,000+ with zero training, zero leave.\n\nCan I send a 2-minute audio demo on WhatsApp?\n\nReply YES and I'll send it immediately.\n\n[YOUR NAME] | [YOUR NUMBER]",
+      "generatedBy": "groq-llama-3.1-8b",
+      "enrichedAt": "2026-03-23T09:15:00.000Z"
+    }
+  },
+  {
+    "id": "demo_002",
+    "businessName": "Glow & Groom Salon",
+    "city": "Mumbai",
+    "phone": "+912265432101",
+    "email": null,
+    "website": null,
+    "category": "Beauty Salon",
+    "rating": 4.5,
+    "reviewCount": 218,
+    "source": "Demo",
+    "address": "Linking Road, Bandra West, Mumbai",
+    "categoryFitScore": 9,
+    "qualificationScore": 9.05,
+    "prospectTier": "PRIORITY",
+    "scoreBreakdown": {
+      "reviewCount":   { "score": 10.0, "weight": "30%", "weighted": 3.000 },
+      "rating":        { "score": 10.0, "weight": "20%", "weighted": 2.000 },
+      "businessFit":   { "score": 9.0,  "weight": "25%", "weighted": 2.250 },
+      "affordability": { "score": 9.5,  "weight": "25%", "weighted": 2.375 }
+    },
+    "salesIntelligence": {
+      "businessTypeProfile": "salon",
+      "topPainPoints": [
+        "Customers call while stylists are with clients — calls go unanswered — they book on Urbanclap and you pay 20–30% commission.",
+        "WhatsApp booking creates chaos: double bookings, missed confirmations, angry clients.",
+        "No-show rate stays high because there's no automated reminder — empty chairs = dead revenue."
+      ],
+      "personalizedInsight": "Bandra West salon with 218 reviews means consistent high footfall. That's 20–30 bookings/day being managed manually. Even 3 recovered no-shows/week = ₹10,800/month recovered at ₹1,200/visit.",
+      "valueProp": {
+        "headline": "Stop paying Urbanclap 25% commission — own your bookings with AI at ₹7,000/month",
+        "roi": "At ₹1,200 average bill, 6 recovered no-shows/month = ₹7,200 recovered. The AI pays for itself before the month ends — and you stop paying Urbanclap commissions on top."
+      },
+      "pitchStrategy": {
+        "approach": "Direct founder outreach — WhatsApp voice note + follow-up call within 24 hrs",
+        "channel": "WhatsApp → Phone → Email",
+        "timing": "Call between 11 AM–1 PM (post morning rush) or 5 PM–7 PM",
+        "messageType": "ROI-first: lead with Urbanclap commission cost vs flat AI fee",
+        "followUp": "Day 1: WhatsApp. Day 3: Call. Day 7: Email with no-show recovery calculator.",
+        "priority": "HIGH"
+      },
+      "coldCallScript": "Hi, is this the owner of Glow & Groom in Bandra?\n\n[YES] Hi, I'm [YOUR NAME]. I help salons in Mumbai stop losing bookings to missed calls and reduce Urbanclap dependency.\n\nQuick question — do you currently take bookings on Urbanclap or Nykaa?\n\n[YES] So you're paying 20–25% commission on every booking they send. We help salons get those same bookings directly — through an AI that answers your own number 24/7.\n\nIt books appointments, sends reminders 30 minutes before, and updates your calendar automatically. All at ₹7,000 flat per month — no commissions, no per-booking fees.\n\nCan I send a 2-minute demo on WhatsApp so you can hear how it sounds?",
+      "coldEmail": "Subject: You're paying Urbanclap 25% commission on bookings you could own for ₹7,000/month\n\nHi,\n\nGlow & Groom is doing great — 218 reviews on Google in Bandra West. Clearly your clients love you.\n\nBut here's what most busy salons lose every week:\n\n→ Calls during chair hours go unanswered — customers book on Urbanclap instead (and you pay 25% commission).\n→ WhatsApp booking creates double bookings and missed confirmations.\n→ No-shows happen because reminders aren't sent — chairs sit empty.\n\nWe fix all three with an AI Voice Receptionist:\n✅ Answers your salon's number 24/7\n✅ Books appointments + sends WhatsApp reminders\n✅ Zero commission — flat ₹7,000/month\n\nAt ₹1,200/visit, 6 recovered no-shows = ₹7,200 recovered. It pays for itself.\n\nCan I send a 2-minute audio demo on WhatsApp?\n\nReply YES — I'll send it right now.\n\n[YOUR NAME]",
+      "generatedBy": "rule-based-template",
+      "enrichedAt": "2026-03-23T09:16:00.000Z"
+    }
+  },
+  {
+    "id": "demo_003",
+    "businessName": "Apex Diagnostic Centre",
+    "city": "Bangalore",
+    "phone": "+918065432102",
+    "email": "appointments@apexdiag.in",
+    "website": "https://apexdiag.in",
+    "category": "Diagnostic Center",
+    "rating": 4.6,
+    "reviewCount": 487,
+    "source": "Demo",
+    "address": "Indiranagar 100ft Road, Bangalore",
+    "categoryFitScore": 9,
+    "qualificationScore": 9.50,
+    "prospectTier": "PRIORITY",
+    "scoreBreakdown": {
+      "reviewCount":   { "score": 10.0, "weight": "30%", "weighted": 3.000 },
+      "rating":        { "score": 10.0, "weight": "20%", "weighted": 2.000 },
+      "businessFit":   { "score": 9.0,  "weight": "25%", "weighted": 2.250 },
+      "affordability": { "score": 10.0, "weight": "25%", "weighted": 2.500 }
+    },
+    "salesIntelligence": {
+      "businessTypeProfile": "diagnostic",
+      "topPainPoints": [
+        "487 reviews means 30–50 patients/day — morning call rush overwhelms front desk, hold times spike, patients hang up and go elsewhere.",
+        "Report-ready notifications are sent manually — staff waste 2–3 hours/day on routine 'is my report ready?' calls.",
+        "Referral doctors can't reach you for urgent slot requests — they stop sending patients."
+      ],
+      "personalizedInsight": "487 reviews + 4.6 rating in Indiranagar = established, high-volume center. At 40 patients/day, that's 40+ daily calls minimum. Manual handling creates a bottleneck that costs you patients and referrals.",
+      "valueProp": {
+        "headline": "AI answers every call at Apex — even during morning rush, even at midnight",
+        "roi": "Each missed urgent scan booking = ₹1,500–₹5,000 in lost revenue. The AI captures every call, books the slot, and notifies the patient — 24/7, at ₹7,000/month."
+      },
+      "pitchStrategy": {
+        "approach": "Direct founder outreach — WhatsApp voice note + follow-up call within 24 hrs",
+        "channel": "WhatsApp → Phone → Email",
+        "timing": "Call between 2 PM–4 PM (post morning rush, quieter slot)",
+        "messageType": "Volume-focused ROI: high patient count + missed calls = massive revenue leak",
+        "followUp": "Day 1: WhatsApp + voice note. Day 3: Cold call. Day 7: Email with case study from similar diagnostic center.",
+        "priority": "HIGH"
+      },
+      "coldCallScript": "Hi, is this the owner or manager at Apex Diagnostic Centre in Indiranagar?\n\n[YES] Hi, I'm [YOUR NAME]. I work with diagnostic centers in Bangalore to handle their call volume without growing the front desk team.\n\nWith 487 reviews, Apex is clearly a busy center. Quick question — during morning hours, 8 to 11 AM, how many calls do you estimate your team misses or puts on hold?\n\n[PAUSE]\n\nThat's the exact problem. Every missed call is either a patient not getting their report update — or a referring doctor who can't book an urgent slot.\n\nWe built an AI that answers every call: books slots, gives report status, handles FAQs — all automatically, 24/7. ₹7,000/month flat. No extra staff.\n\nCan I send a 2-minute demo to this WhatsApp number?",
+      "coldEmail": "Subject: Apex is losing diagnostic bookings during morning rush — AI fixes this at ₹7,000/month\n\nHi,\n\n487 Google reviews and 4.6 stars — Apex Diagnostic Centre clearly runs a serious operation.\n\nBut here's what I see at every high-volume center:\n\n→ 8–11 AM: call volume spikes. Front desk is overwhelmed. Hold times hit 5–10 min. Patients hang up.\n→ Report-ready calls flood the line. Staff spend hours on 'is my MRI ready?' instead of patient care.\n→ Referring doctors can't reach you for urgent slots — and eventually stop referring.\n\nWe fix this with an AI Voice Receptionist:\n✅ Answers every incoming call — even at 2 AM for emergency bookings\n✅ Books directly into your scheduling system\n✅ Handles report status queries automatically\n✅ ₹7,000/month — less than one day of a receptionist's monthly cost\n\nEach missed urgent scan = ₹1,500–₹5,000 lost. You're likely losing ₹50,000+ monthly.\n\nCan I send a 2-minute audio demo on WhatsApp?\n\nReply YES.\n\n[YOUR NAME] | [YOUR NUMBER]",
+      "generatedBy": "groq-llama-3.1-8b",
+      "enrichedAt": "2026-03-23T09:17:00.000Z"
+    }
+  },
+  {
+    "id": "demo_006",
+    "businessName": "Bright Future Coaching Center",
+    "city": "Jaipur",
+    "phone": "+914165432105",
+    "email": null,
+    "website": "https://brightfuturejaipur.com",
+    "category": "Coaching Center",
+    "rating": 4.3,
+    "reviewCount": 74,
+    "source": "Demo",
+    "address": "C-Scheme, Jaipur",
+    "categoryFitScore": 7,
+    "qualificationScore": 7.43,
+    "prospectTier": "HIGH_INTENT",
+    "scoreBreakdown": {
+      "reviewCount":   { "score": 7.0,  "weight": "30%", "weighted": 2.100 },
+      "rating":        { "score": 8.0,  "weight": "20%", "weighted": 1.600 },
+      "businessFit":   { "score": 7.0,  "weight": "25%", "weighted": 1.750 },
+      "affordability": { "score": 8.0,  "weight": "25%", "weighted": 2.000 }
+    },
+    "salesIntelligence": {
+      "businessTypeProfile": "coaching",
+      "topPainPoints": [
+        "After-hours admission inquiries hit when counsellors are gone — hot leads go cold overnight.",
+        "Parents call for batch timings and fee structures — staff spend hours on repetitive answers.",
+        "Demo class no-shows are high — no automated confirmation or reminder goes out."
+      ],
+      "valueProp": {
+        "headline": "Never miss an admission inquiry again — AI answers 24/7 at ₹7,000/month",
+        "roi": "One converted admission = ₹15,000–₹60,000 annual fee. The AI ensures every inquiry is answered in under 3 rings — even at 11 PM when parents are free to call."
+      },
+      "pitchStrategy": {
+        "approach": "Email + WhatsApp sequence — let them warm up before a call",
+        "channel": "Email → WhatsApp → Phone",
+        "timing": "Send email at 9 AM Tuesday–Thursday. Follow-up call on Day 4.",
+        "messageType": "Admission conversion focused: missed inquiry = lost fee revenue",
+        "followUp": "Day 1: Email. Day 4: WhatsApp. Day 10: Call.",
+        "priority": "MEDIUM"
+      },
+      "coldCallScript": "Hi, is this the owner of Bright Future Coaching Center?\n\n[YES] Hi, I'm [YOUR NAME]. I help coaching institutes in Jaipur make sure they never miss an admission inquiry — especially after hours.\n\nQuick question — when a parent calls at 9 PM to ask about your batches, does someone pick up?\n\n[PAUSE]\n\nThat's the gap. That's the inquiry that went to the next coaching center on Google.\n\nWe've built an AI that answers your number 24/7, answers batch timing and fee questions, schedules demo classes — and all for ₹7,000/month.\n\nCan I send a 2-minute demo on WhatsApp?",
+      "coldEmail": "Subject: Bright Future is losing admission inquiries after hours — here's the fix\n\nHi,\n\nI came across Bright Future Coaching Center — 4.3 stars and 74 reviews. Strong reputation in C-Scheme.\n\nHere's what most coaching centers your size miss:\n\n→ Parents call for batch info at 9 PM when counsellors are gone. Inquiry goes to voicemail.\n→ That parent calls the next center on Google. You lose ₹30,000–₹60,000 in fees.\n→ Demo class no-shows are high because reminders aren't automated.\n\nWe fix this with an AI that answers your number 24/7:\n✅ Handles batch timing + fee queries automatically\n✅ Schedules demo classes into your calendar\n✅ Sends WhatsApp reminders before each session\n✅ ₹7,000/month flat\n\nOne converted admission pays for 6 months of the AI.\n\nCan I send a 2-minute audio demo? Reply YES.\n\n[YOUR NAME]",
+      "generatedBy": "rule-based-template",
+      "enrichedAt": "2026-03-23T09:18:00.000Z"
+    }
+  },
+  {
+    "id": "demo_014",
+    "businessName": "Dr. Sharma General Clinic",
+    "city": "Indore",
+    "phone": "+917365432113",
+    "email": null,
+    "website": null,
+    "category": "General Clinic",
+    "rating": 3.9,
+    "reviewCount": 32,
+    "source": "Demo",
+    "address": "Vijay Nagar, Indore",
+    "categoryFitScore": 8,
+    "qualificationScore": 5.90,
+    "prospectTier": null,
+    "scoreBreakdown": {
+      "reviewCount":   { "score": 5.0,  "weight": "30%", "weighted": 1.500 },
+      "rating":        { "score": 5.0,  "weight": "20%", "weighted": 1.000 },
+      "businessFit":   { "score": 8.0,  "weight": "25%", "weighted": 2.000 },
+      "affordability": { "score": 5.5,  "weight": "25%", "weighted": 1.375 }
+    },
+    "_qualified": false,
+    "_rejectionReason": "Score 5.90 below threshold 7.0 — insufficient review volume (32 reviews) and lower rating (3.9). Re-evaluate in 6 months."
+  }
+]

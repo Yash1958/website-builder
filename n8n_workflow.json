@@ -1,0 +1,317 @@
+{
+  "name": "AI Receptionist Lead Generation Pipeline",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "trigger-001",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [240, 400]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "schedule-001",
+      "name": "Weekly Schedule (Monday 9AM)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [240, 540]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════════\n// NODE: CONFIG & QUERY BUILDER\n// Sets up all target city+category combinations\n// ══════════════════════════════════════════════\n\nconst cities = [\n  { name: 'Mumbai',    lat: 19.0760, lon: 72.8777, radius: 15000, tier: 1 },\n  { name: 'Delhi',     lat: 28.6139, lon: 77.2090, radius: 18000, tier: 1 },\n  { name: 'Bangalore', lat: 12.9716, lon: 77.5946, radius: 14000, tier: 1 },\n  { name: 'Hyderabad', lat: 17.3850, lon: 78.4867, radius: 14000, tier: 1 },\n  { name: 'Pune',      lat: 18.5204, lon: 73.8567, radius: 12000, tier: 1 },\n  { name: 'Chennai',   lat: 13.0827, lon: 80.2707, radius: 14000, tier: 1 },\n  { name: 'Jaipur',    lat: 26.9124, lon: 75.7873, radius: 12000, tier: 2 },\n  { name: 'Ahmedabad', lat: 23.0225, lon: 72.5714, radius: 12000, tier: 1 },\n];\n\nconst categories = [\n  { label: 'Dental Clinic',     osmKey: 'amenity', osmValue: 'dentist',      fitScore: 10 },\n  { label: 'Beauty Salon',      osmKey: 'shop',    osmValue: 'beauty',       fitScore: 9  },\n  { label: 'Diagnostic Center', osmKey: 'amenity', osmValue: 'clinic',       fitScore: 9  },\n  { label: 'Spa',               osmKey: 'leisure', osmValue: 'spa',          fitScore: 9  },\n  { label: 'Hair Salon',        osmKey: 'shop',    osmValue: 'hairdresser',  fitScore: 8  },\n  { label: 'Physiotherapy',     osmKey: 'amenity', osmValue: 'physiotherapist', fitScore: 8 },\n  { label: 'Coaching Center',   osmKey: 'amenity', osmValue: 'school',       fitScore: 7  },\n];\n\n// Generate all city×category query pairs\nconst queries = [];\nfor (const city of cities) {\n  for (const cat of categories) {\n    const osmQuery = `[out:json][timeout:25];(node[\"${cat.osmKey}\"=\"${cat.osmValue}\"](around:${city.radius},${city.lat},${city.lon});way[\"${cat.osmKey}\"=\"${cat.osmValue}\"](around:${city.radius},${city.lat},${city.lon}););out center tags;`;\n    queries.push({\n      city: city.name,\n      cityTier: city.tier,\n      lat: city.lat,\n      lon: city.lon,\n      radius: city.radius,\n      category: cat.label,\n      fitScore: cat.fitScore,\n      osmQuery,\n    });\n  }\n}\n\nreturn queries.map(q => ({ json: q }));"
+      },
+      "id": "config-001",
+      "name": "Build Query Matrix",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 460]
+    },
+    {
+      "parameters": {
+        "batchSize": 3,
+        "options": {
+          "reset": false
+        }
+      },
+      "id": "batch-001",
+      "name": "Batch (3 queries at a time)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [680, 460]
+    },
+    {
+      "parameters": {
+        "url": "https://overpass-api.de/api/interpreter",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/x-www-form-urlencoded"
+            },
+            {
+              "name": "User-Agent",
+              "value": "AIReceptionistLeadBot/1.0"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "data",
+              "value": "={{ $json.osmQuery }}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "method": "POST"
+      },
+      "id": "http-overpass",
+      "name": "Fetch from Overpass API (OSM)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [900, 460],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════════\n// NODE: OSM DATA PARSER + CLEANER\n// Parses raw OSM elements into lead objects\n// ══════════════════════════════════════════════\n\nfunction normalizePhone(raw) {\n  if (!raw) return null;\n  let p = raw.replace(/[\\s\\-().+]/g, '');\n  if (p.startsWith('0')) p = '91' + p.slice(1);\n  if (p.match(/^\\d{10}$/)) p = '91' + p;\n  return p.length >= 10 ? '+' + p : null;\n}\n\nconst leads = [];\nconst items = $input.all();\n\nfor (const item of items) {\n  const osmData = item.json;\n  if (!osmData || !osmData.elements) continue;\n\n  // Get query context from previous node (stored in metadata)\n  const ctx = item.pairedItem?.item ? $input.item.json : {};\n\n  for (const el of osmData.elements) {\n    const tags = el.tags || {};\n    const name = tags.name || tags['name:en'] || tags.brand;\n    if (!name || name.length < 3) continue;\n\n    const lat = el.lat || el.center?.lat;\n    const lon = el.lon || el.center?.lon;\n\n    leads.push({\n      id: `osm_${el.id}`,\n      businessName: name.trim(),\n      phone: normalizePhone(tags.phone || tags['contact:phone'] || tags['contact:mobile']),\n      email: tags.email || tags['contact:email'] || null,\n      website: tags.website || tags['contact:website'] || null,\n      city: ctx.city || 'Unknown',\n      cityTier: ctx.cityTier || 2,\n      address: [tags['addr:street'], tags['addr:suburb']].filter(Boolean).join(', ') || null,\n      category: ctx.category || 'Business',\n      categoryFitScore: ctx.fitScore || 5,\n      rating: null,\n      reviewCount: null,\n      lat, lon,\n      source: 'OpenStreetMap',\n      discoveredAt: new Date().toISOString(),\n    });\n  }\n}\n\n// Deduplicate by name+city\nconst seen = new Set();\nconst unique = leads.filter(l => {\n  const key = `${l.businessName.toLowerCase()}_${l.city}`;\n  if (seen.has(key)) return false;\n  seen.add(key);\n  return true;\n});\n\nreturn unique.map(l => ({ json: l }));"
+      },
+      "id": "parse-001",
+      "name": "Parse & Clean OSM Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 460]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════════\n// NODE: LEAD SCORING ENGINE\n// Scores each lead out of 10 using 4 factors\n// ══════════════════════════════════════════════\n\nconst TIER1_CITIES = ['Mumbai','Delhi','Bangalore','Hyderabad','Chennai','Kolkata','Pune','Ahmedabad'];\n\nfunction scoreReviewCount(count) {\n  if (!count) return 3.0;\n  if (count >= 200) return 10.0;\n  if (count >= 100) return 8.5;\n  if (count >= 50)  return 7.0;\n  if (count >= 25)  return 5.0;\n  if (count >= 10)  return 3.0;\n  return 1.0;\n}\n\nfunction scoreRating(rating) {\n  if (!rating) return 5.0;\n  if (rating >= 4.5) return 10.0;\n  if (rating >= 4.0) return 8.0;\n  if (rating >= 3.5) return 5.0;\n  if (rating >= 3.0) return 3.0;\n  return 1.0;\n}\n\nfunction scoreAffordability(lead) {\n  let score = 5.0;\n  if (TIER1_CITIES.includes(lead.city)) score += 2.0;\n  else score += 1.0;\n  if ((lead.reviewCount || 0) >= 100) score += 2.0;\n  else if ((lead.reviewCount || 0) >= 50) score += 1.0;\n  if ((lead.rating || 0) >= 4.5) score += 1.0;\n  if (lead.website) score += 0.5;\n  const n = (lead.businessName + ' ' + lead.category).toLowerCase();\n  if (/dental|dermat|cosmetic/.test(n)) score += 1.0;\n  if (/govt|government|free/.test(n)) score -= 3.0;\n  return Math.min(10, Math.max(0, score));\n}\n\nconst results = [];\n\nfor (const item of $input.all()) {\n  const lead = item.json;\n\n  const rCount = scoreReviewCount(lead.reviewCount);\n  const rRating = scoreRating(lead.rating);\n  const rFit = lead.categoryFitScore || 5;\n  const rAff = scoreAffordability(lead);\n\n  const total = parseFloat((\n    rCount * 0.30 +\n    rRating * 0.20 +\n    rFit   * 0.25 +\n    rAff   * 0.25\n  ).toFixed(2));\n\n  let tier = 'WARM';\n  if (total >= 8.5) tier = 'PRIORITY';\n  else if (total >= 7.0) tier = 'HIGH_INTENT';\n\n  results.push({\n    json: {\n      ...lead,\n      qualificationScore: total,\n      prospectTier: tier,\n      scoreBreakdown: {\n        reviewCount:   { score: rCount,  weight: '30%' },\n        rating:        { score: rRating, weight: '20%' },\n        businessFit:   { score: rFit,    weight: '25%' },\n        affordability: { score: rAff,    weight: '25%' },\n      },\n    },\n  });\n}\n\n// Sort descending + filter qualified (score >= 7)\nconst qualified = results\n  .sort((a, b) => b.json.qualificationScore - a.json.qualificationScore)\n  .filter(r => r.json.qualificationScore >= 7.0);\n\nreturn qualified;"
+      },
+      "id": "score-001",
+      "name": "Score & Qualify Leads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1340, 460]
+    },
+    {
+      "parameters": {
+        "url": "https://api.groq.com/openai/v1/chat/completions",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "json",
+        "jsonBody": "={\n  \"model\": \"llama-3.1-8b-instant\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"You are a B2B sales copywriter in India specializing in AI automation. Write concise, revenue-focused sales copy. Return valid JSON only.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Business: {{ $json.businessName }}\\nCity: {{ $json.city }}\\nCategory: {{ $json.category }}\\nScore: {{ $json.qualificationScore }}/10\\n\\nGenerate JSON with: topPainPoints (array of 3), coldCallScript (string), coldEmail (subject + body), valuePropHeadline (string), roiStatement (string)\"\n    }\n  ],\n  \"temperature\": 0.7,\n  \"max_tokens\": 900,\n  \"response_format\": { \"type\": \"json_object\" }\n}",
+        "method": "POST",
+        "options": {
+          "timeout": 25000,
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "groq-ai",
+      "name": "Generate Sales Intelligence (Groq AI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1560, 380],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "groq-cred",
+          "name": "Groq API Key"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════════\n// NODE: TEMPLATE FALLBACK PITCH GENERATOR\n// Used when Groq AI is unavailable/rate-limited\n// ══════════════════════════════════════════════\n\nconst PAIN_TEMPLATES = {\n  dental: {\n    triggers: ['dental','dentist'],\n    pains: ['Missed patient calls during peak OPD hours go to competitors','Manual appointment booking leads to double-bookings and no-shows','After-hours calls for emergency slots go completely unanswered'],\n    roi: 'Dental receptionist: ₹20,000/month. Our AI: ₹7,000/month. Save ₹13,000 with zero downtime.',\n  },\n  salon: {\n    triggers: ['salon','beauty','spa','hair'],\n    pains: ['Customers call during busy chair hours and reach no one — they book on Urbanclap instead','WhatsApp booking chaos causes double bookings and upset clients','No-show rate stays high because automated reminders don\\'t exist'],\n    roi: '6 recovered no-shows × ₹1,200 = ₹7,200/month recovered. AI pays for itself from day one.',\n  },\n  diagnostic: {\n    triggers: ['diagnost','pathol','lab','imaging'],\n    pains: ['High call volume during mornings overwhelms front desk — patients give up holding','Report-ready notifications are sent manually — staff wastes hours on routine calls','Emergency scan slot requests can\\'t get through — referring doctors stop sending patients'],\n    roi: 'Each missed urgent scan booking = ₹1,500–₹5,000. AI captures every call 24/7 at ₹7,000/month.',\n  },\n  clinic: {\n    triggers: ['clinic','physician','doctor','physio','eye'],\n    pains: ['Patients call during OPD when staff is busy — calls are missed daily','New patient onboarding questions flood incoming lines and block slots','No follow-up reminders = patients skip follow-ups = revenue leaks every month'],\n    roi: 'Clinic receptionist: ₹18,000/month. AI: ₹7,000/month. Zero training, zero sick days.',\n  },\n  coaching: {\n    triggers: ['coach','tutor','academy','institute','class'],\n    pains: ['After-hours admission inquiries come in — leads go cold by morning','Demo class scheduling on WhatsApp causes missed confirmations and no-shows','Exam season brings 10× call volume that overwhelms the team'],\n    roi: 'One converted admission = ₹15,000–₹60,000. AI answers inquiries in under 3 rings, even at 11 PM.',\n  },\n};\n\nfunction getTemplate(lead) {\n  const text = (lead.businessName + ' ' + lead.category).toLowerCase();\n  for (const [, t] of Object.entries(PAIN_TEMPLATES)) {\n    if (t.triggers.some(kw => text.includes(kw))) return t;\n  }\n  return { pains: ['Missed calls lose customers daily','Manual booking creates errors and no-shows','No after-hours coverage = lost revenue'], roi: 'Receptionist: ₹18,000/month. AI: ₹7,000/month.' };\n}\n\nconst results = [];\nfor (const item of $input.all()) {\n  const lead = item.json;\n  const t = getTemplate(lead);\n\n  results.push({\n    json: {\n      ...lead,\n      salesIntelligence: {\n        topPainPoints: t.pains,\n        coldCallScript: `Hi, is this the owner of ${lead.businessName}? I help ${lead.category}s in ${lead.city} stop losing customers to missed calls. Quick question — how many calls does your team miss daily after 7 PM? [PAUSE] That's exactly what I hear. We have an AI that answers every call and books appointments at ₹7,000/month. Can I send you a 2-minute demo on WhatsApp?`,\n        coldEmail: `Subject: Missed calls are costing ${lead.businessName} revenue daily\\n\\nHi,\\n\\n${t.pains[0]}.\\n\\n${t.pains[1]}.\\n\\nWe fix this with an AI Voice Receptionist: answers 24/7, books into Google Calendar, sends reminders.\\n\\n${t.roi}\\n\\nCan I send a 2-min audio demo? Reply YES.\\n\\n[YOUR NAME]`,\n        valuePropHeadline: `Replace your ₹18,000/month receptionist with AI at ₹7,000/month`,\n        roiStatement: t.roi,\n        generatedBy: 'template-fallback',\n      },\n    },\n  });\n}\n\nreturn results;"
+      },
+      "id": "template-fallback",
+      "name": "Template Fallback Pitch Generator",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1560, 540]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════════\n// NODE: MERGE AI + TEMPLATE OUTPUTS\n// Picks AI output if available, else template\n// ══════════════════════════════════════════════\n\nconst results = [];\nconst allItems = $input.all();\n\nfor (const item of allItems) {\n  const lead = item.json;\n\n  // If AI response available (Groq returned choices)\n  if (lead.choices && lead.choices[0]?.message?.content) {\n    try {\n      const aiContent = JSON.parse(lead.choices[0].message.content);\n      results.push({\n        json: {\n          ...lead,\n          salesIntelligence: {\n            topPainPoints: aiContent.topPainPoints || [],\n            coldCallScript: aiContent.coldCallScript || '',\n            coldEmail: aiContent.coldEmail || '',\n            valuePropHeadline: aiContent.valuePropHeadline || '',\n            roiStatement: aiContent.roiStatement || '',\n            generatedBy: 'groq-llama-3.1-8b',\n          },\n        },\n      });\n      continue;\n    } catch (e) { /* fall through to template */ }\n  }\n\n  // Lead already has salesIntelligence from template\n  if (lead.salesIntelligence) {\n    results.push({ json: lead });\n    continue;\n  }\n\n  // Last resort: pass through with empty intel\n  results.push({\n    json: {\n      ...lead,\n      salesIntelligence: { topPainPoints: [], coldCallScript: '', coldEmail: '', generatedBy: 'none' },\n    },\n  });\n}\n\nreturn results;"
+      },
+      "id": "merge-001",
+      "name": "Merge AI + Template Outputs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1780, 460]
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════════\n// NODE: CRM FORMATTER\n// Flattens enriched leads into CRM-ready rows\n// ══════════════════════════════════════════════\n\nconst results = [];\n\nfor (const item of $input.all()) {\n  const lead = item.json;\n  const si = lead.salesIntelligence || {};\n\n  results.push({\n    json: {\n      'Business Name':       lead.businessName || '',\n      'City':                lead.city || '',\n      'Phone':               lead.phone || 'N/A',\n      'Email':               lead.email || 'N/A',\n      'Website':             lead.website || 'N/A',\n      'Category':            lead.category || '',\n      'Google Rating':       lead.rating || 'N/A',\n      'Review Count':        lead.reviewCount || 'N/A',\n      'Qualification Score': lead.qualificationScore || 0,\n      'Prospect Tier':       lead.prospectTier || 'WARM',\n      'Pain Point 1':        si.topPainPoints?.[0] || '',\n      'Pain Point 2':        si.topPainPoints?.[1] || '',\n      'Pain Point 3':        si.topPainPoints?.[2] || '',\n      'Value Prop':          si.valuePropHeadline || '',\n      'ROI Statement':       si.roiStatement || '',\n      'Cold Call Script':    (si.coldCallScript || '').substring(0, 500),\n      'Cold Email':          (si.coldEmail || '').substring(0, 800),\n      'Generated By':        si.generatedBy || '',\n      'Enriched At':         new Date().toISOString(),\n    },\n  });\n}\n\nreturn results;"
+      },
+      "id": "crm-format",
+      "name": "Format CRM Output",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2000, 460]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "AI_Receptionist_Leads",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": ["Business Name", "City"]
+        },
+        "options": {}
+      },
+      "id": "gsheets-001",
+      "name": "Write to Google Sheets CRM",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4,
+      "position": [2220, 380],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gsheets-cred",
+          "name": "Google Sheets OAuth2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ══════════════════════════════════════════════\n// NODE: CAMPAIGN SUMMARY REPORT\n// Builds stats for Slack/Email notification\n// ══════════════════════════════════════════════\n\nconst allLeads = $input.all().map(i => i.json);\n\nconst priority   = allLeads.filter(l => l['Prospect Tier'] === 'PRIORITY').length;\nconst highIntent = allLeads.filter(l => l['Prospect Tier'] === 'HIGH_INTENT').length;\nconst warm       = allLeads.filter(l => l['Prospect Tier'] === 'WARM').length;\n\nconst avgScore = allLeads.length\n  ? (allLeads.reduce((s, l) => s + (l['Qualification Score'] || 0), 0) / allLeads.length).toFixed(2)\n  : 0;\n\nconst potentialMRR = priority * 8500;\n\nconst summary = {\n  runAt: new Date().toISOString(),\n  totalLeads: allLeads.length,\n  priority,\n  highIntent,\n  warm,\n  avgScore,\n  potentialMRR: `₹${potentialMRR.toLocaleString('en-IN')}`,\n  message: `🎯 Lead Gen Complete!\\n📊 ${allLeads.length} qualified leads\\n🔥 ${priority} PRIORITY | ⚡ ${highIntent} HIGH_INTENT\\n💰 Potential MRR: ₹${potentialMRR.toLocaleString('en-IN')}\\n📋 CRM updated in Google Sheets`,\n};\n\nreturn [{ json: summary }];"
+      },
+      "id": "summary-001",
+      "name": "Build Summary Report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2220, 540]
+    },
+    {
+      "parameters": {
+        "message": "={{ $json.message }}",
+        "otherOptions": {}
+      },
+      "id": "slack-notify",
+      "name": "Notify via Slack (Optional)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [2440, 460],
+      "credentials": {
+        "slackApi": {
+          "id": "slack-cred",
+          "name": "Slack API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Error handler — log failed nodes and continue\nconst error = $input.first().json;\nconsole.log('Node error caught:', JSON.stringify(error));\nreturn [{ json: { error: true, message: error.message || 'Unknown error', node: error.node || 'Unknown' } }];"
+      },
+      "id": "error-handler",
+      "name": "Error Handler",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1120, 640]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [[{ "node": "Build Query Matrix", "type": "main", "index": 0 }]]
+    },
+    "Weekly Schedule (Monday 9AM)": {
+      "main": [[{ "node": "Build Query Matrix", "type": "main", "index": 0 }]]
+    },
+    "Build Query Matrix": {
+      "main": [[{ "node": "Batch (3 queries at a time)", "type": "main", "index": 0 }]]
+    },
+    "Batch (3 queries at a time)": {
+      "main": [[{ "node": "Fetch from Overpass API (OSM)", "type": "main", "index": 0 }]]
+    },
+    "Fetch from Overpass API (OSM)": {
+      "main": [
+        [{ "node": "Parse & Clean OSM Data", "type": "main", "index": 0 }],
+        [{ "node": "Error Handler", "type": "main", "index": 0 }]
+      ]
+    },
+    "Parse & Clean OSM Data": {
+      "main": [[{ "node": "Score & Qualify Leads", "type": "main", "index": 0 }]]
+    },
+    "Score & Qualify Leads": {
+      "main": [
+        [{ "node": "Generate Sales Intelligence (Groq AI)", "type": "main", "index": 0 }],
+        [{ "node": "Template Fallback Pitch Generator", "type": "main", "index": 0 }]
+      ]
+    },
+    "Generate Sales Intelligence (Groq AI)": {
+      "main": [[{ "node": "Merge AI + Template Outputs", "type": "main", "index": 0 }]]
+    },
+    "Template Fallback Pitch Generator": {
+      "main": [[{ "node": "Merge AI + Template Outputs", "type": "main", "index": 0 }]]
+    },
+    "Merge AI + Template Outputs": {
+      "main": [[{ "node": "Format CRM Output", "type": "main", "index": 0 }]]
+    },
+    "Format CRM Output": {
+      "main": [
+        [{ "node": "Write to Google Sheets CRM", "type": "main", "index": 0 }],
+        [{ "node": "Build Summary Report", "type": "main", "index": 0 }]
+      ]
+    },
+    "Write to Google Sheets CRM": {
+      "main": [[{ "node": "Notify via Slack (Optional)", "type": "main", "index": 0 }]]
+    },
+    "Build Summary Report": {
+      "main": [[{ "node": "Notify via Slack (Optional)", "type": "main", "index": 0 }]]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "error-handler",
+    "saveManualExecutions": true,
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "Asia/Kolkata"
+  },
+  "staticData": null,
+  "tags": ["lead-generation", "ai-receptionist", "india", "b2b-sales"],
+  "triggerCount": 2,
+  "updatedAt": "2026-03-23T00:00:00.000Z",
+  "versionId": "v1.0.0"
+}
